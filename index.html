@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09060d">
+<title>Для тебя ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #09060d;
+    --bg2: #1b1326;
+    --text: #f6eefc;
+    --muted: #b9a9cc;
+    --gold: #ffe46c;
+    --pink: #ff75a0;
+    --card: rgba(255, 255, 255, 0.07);
+    --card-border: rgba(255, 228, 108, 0.22);
+    --star: #ffffff;
+    --line: rgba(255, 228, 108, 0.55);
+    --shadow: rgba(255, 117, 160, 0.25);
+    --nav: rgba(18, 11, 26, 0.88);
+  }
+  :root[data-theme="day"] {
+    --bg1: #fffdf5;
+    --bg2: #fff1cf;
+    --text: #3b2a33;
+    --muted: #8a7078;
+    --gold: #d99a00;
+    --pink: #e0467c;
+    --card: rgba(255, 255, 255, 0.7);
+    --card-border: rgba(217, 154, 0, 0.35);
+    --star: #e3a900;
+    --line: rgba(217, 154, 0, 0.6);
+    --shadow: rgba(224, 70, 124, 0.2);
+    --nav: rgba(255, 249, 232, 0.92);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    touch-action: manipulation;
+  }
+  :root[data-theme="day"] body { background: #f3e7c4; }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--bg1), var(--bg2));
+    transition: background 0.6s;
+  }
+  #bgCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .glow {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 80% 8%, rgba(255, 228, 108, 0.16), transparent 45%),
+      radial-gradient(circle at 15% 92%, rgba(255, 117, 160, 0.18), transparent 50%);
+  }
+
+  /* Шапка */
+  #topbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 30;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top)) 12px 6px;
+    pointer-events: none;
+  }
+  #topbar button {
+    pointer-events: auto;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #replayBtn { font-size: 16px !important; padding: 5px 12px !important; line-height: 1.2; }
+
+  /* ---------- Вступление ---------- */
+  #intro {
+    position: absolute; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 28px calc(30px + env(safe-area-inset-bottom));
+    text-align: center;
+    background: linear-gradient(180deg, var(--bg1), var(--bg2));
+    transition: opacity 1.4s ease, filter 1.4s ease;
+  }
+  #intro.fade { opacity: 0; filter: blur(12px); pointer-events: none; }
+  .intro-line {
+    font-family: "Nunito", sans-serif;
+    font-size: clamp(14px, 3.8vw, 15px);
+    font-weight: 400;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--text) 88%, transparent);
+    margin: 0 0 10px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 1.6s ease, transform 1.6s ease;
+    text-shadow: 0 0 12px var(--shadow);
+  }
+  .intro-line:first-child,
+  .intro-line:last-child {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(18px, 4.8vw, 21px);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--gold);
+    text-shadow: 0 0 14px var(--shadow);
+  }
+  .intro-line:last-child { margin-bottom: 10px; }
+  .intro-line.show { opacity: 1; transform: none; }
+  #openBtn {
+    margin-top: 10px;
+    padding: 15px 30px;
+    border: none; border-radius: 999px;
+    font-size: 17px; font-weight: 600;
+    color: #2a1a05;
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    box-shadow: 0 0 30px var(--shadow);
+    cursor: pointer;
+    opacity: 0; transform: translateY(40px); pointer-events: none;
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.2,.9,.3,1.2);
+  }
+  #openBtn.show { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* Мини-гайд на стартовом экране */
+  #intro { overflow-y: auto; }
+  #introGuide {
+    width: 100%; max-width: 380px; margin: 4px 0 6px; padding: 12px 14px;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    opacity: 0; transform: translateY(14px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+  #introGuide.show { opacity: 1; transform: none; }
+  .guide-title {
+    margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.6px;
+    text-transform: uppercase; color: var(--gold); text-align: center;
+  }
+  .guide-item { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px dashed var(--card-border); }
+  .guide-title + .guide-item { border-top: none; }
+  .guide-item .gi { flex: none; font-size: 18px; line-height: 1.3; width: 24px; text-align: center; }
+  .guide-item p { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  .guide-item p b { color: var(--text); font-weight: 600; }
+  :root[data-theme="day"] .guide-item p { color: #5c4650; }
+  @media (max-height: 720px) {
+    .intro-line { margin-bottom: 8px; }
+    .guide-item p { font-size: 12px; }
+  }
+
+  /* ---------- Экраны-вкладки ---------- */
+  .screen {
+    position: absolute; inset: 0; z-index: 10;
+    overflow-y: auto;
+    padding: calc(52px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom));
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s 0.5s;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active {
+    opacity: 1; pointer-events: auto; visibility: visible; transform: none;
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s 0s;
+  }
+
+  /* Нижняя навигация */
+  #nav {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: var(--nav);
+    border-top: 1px solid var(--card-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .tab {
+    flex: 1;
+    border: none; background: transparent;
+    color: var(--muted);
+    font: inherit; font-size: 12.5px;
+    padding: 8px 4px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: color 0.3s, background 0.3s;
+  }
+  .tab .ic { font-size: 22px; filter: grayscale(0.7); transition: filter 0.3s, transform 0.3s; }
+  .tab.active { color: var(--gold); background: rgba(255, 228, 108, 0.1); font-weight: 600; }
+  .tab.active .ic { filter: none; transform: translateY(-2px) scale(1.1); }
+
+  h2 { font-size: 19px; margin: 0 0 14px; font-weight: 600; letter-spacing: 0.2px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 20px 18px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  }
+  .title-main {
+    text-align: center; font-size: 26px; margin: 4px 0 20px;
+    background: linear-gradient(90deg, var(--gold), var(--pink));
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; font-weight: 700;
+  }
+
+  /* Таймеры */
+  .timer-label { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+  .timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .timer:last-child { margin-bottom: 0; }
+  .tbox {
+    text-align: center; padding: 10px 2px; border-radius: 14px;
+    background: rgba(255, 228, 108, 0.08);
+    border: 1px solid var(--card-border);
+  }
+  .tbox b { display: block; font-size: 24px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .tbox span { font-size: 11px; color: var(--muted); }
+
+  /* Созвездие */
+  #constWrap { position: relative; width: 100%; }
+  #constCanvas { width: 100%; display: block; cursor: pointer; }
+  #monthCard {
+    margin-top: 14px; border-radius: 18px; padding: 0 16px;
+    background: rgba(255, 117, 160, 0.1);
+    border: 1px solid var(--card-border);
+    max-height: 0; opacity: 0; overflow: hidden;
+    transform: translateY(18px);
+    transition: max-height 0.7s ease, opacity 0.5s ease, padding 0.5s ease, transform 0.6s ease;
+  }
+  #monthCard.open { max-height: 2000px; opacity: 1; padding: 16px; transform: none; }
+  #monthCard h3 { margin: 0 0 12px; color: var(--gold); font-size: 18px; }
+  .event { padding: 10px 0; border-top: 1px dashed var(--card-border); }
+  .event:first-of-type { border-top: none; }
+  .event .d { font-size: 12px; color: var(--pink); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .event .t { font-weight: 600; margin: 3px 0; }
+  .event .x { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  :root[data-theme="day"] .event .x { color: #5c4650; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+  /* Букет */
+  #bouquetWrap { position: relative; width: 100%; }
+  #bouquetCanvas { width: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+  #bouquetInfo { text-align: center; color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  #bouquetInfo b { color: var(--gold); }
+
+  /* Капсула */
+  textarea {
+    width: 100%; min-height: 140px; resize: vertical; padding: 14px;
+    border-radius: 16px; border: 1px solid var(--card-border);
+    background: rgba(0, 0, 0, 0.18); color: var(--text);
+    font: inherit; font-size: 15px; line-height: 1.5;
+  }
+  :root[data-theme="day"] textarea { background: rgba(255, 255, 255, 0.8); }
+  textarea:focus { outline: 2px solid var(--gold); }
+  .btn {
+    display: inline-block; margin-top: 12px; padding: 13px 20px;
+    border: none; border-radius: 999px;
+    font: inherit; font-weight: 600; font-size: 15px;
+    color: #2a1a05;
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    cursor: pointer; box-shadow: 0 4px 18px var(--shadow);
+  }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--card-border); box-shadow: none; }
+  .btn:active { transform: scale(0.97); }
+  #sealed { text-align: center; display: none; }
+  .capsule-code-toggle {
+    display: block; margin: 18px auto 0; padding: 5px 8px;
+    border: none; background: transparent; color: var(--muted);
+    font: inherit; font-size: 13px; cursor: pointer;
+    text-decoration: underline; text-decoration-color: var(--card-border);
+    text-underline-offset: 3px;
+  }
+  .capsule-code-toggle:active { color: var(--gold); }
+  .envelope {
+    position: relative; width: 220px; height: 140px; margin: 6px auto 8px;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #f4e3c1, #e2c895);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    animation: float 4s ease-in-out infinite;
+  }
+  .envelope::before {
+    content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    background: linear-gradient(to bottom right, transparent 49%, rgba(0,0,0,0.12) 50%) left / 50.5% 100% no-repeat,
+                linear-gradient(to bottom left, transparent 49%, rgba(0,0,0,0.12) 50%) right / 50.5% 100% no-repeat;
+    border-radius: 10px;
+  }
+  .envelope .flap {
+    position: absolute; top: 0; left: 0; width: 100%; height: 75px;
+    background: #ead3a3; clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 10px 10px 0 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+  }
+  .envelope .wax {
+    position: absolute; left: 50%; top: 56px; width: 40px; height: 40px;
+    transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7d8f, #a3122b 70%);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    color: #ffd9de; font-size: 18px;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .sealed-note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+
+  /* Главное письмо */
+  #lockBox { text-align: center; }
+  #lockIcon {
+    font-size: 54px; cursor: pointer; display: inline-block;
+    user-select: none; -webkit-user-select: none;
+    transition: transform 0.15s; filter: drop-shadow(0 0 14px var(--shadow));
+  }
+  #lockIcon:active { transform: scale(0.9) rotate(-6deg); }
+  #lockCountdown { color: var(--gold); font-size: 20px; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  #pinRow { display: none; margin-top: 12px; gap: 8px; justify-content: center; }
+  #pinRow.show { display: flex; }
+  #pinInput {
+    width: 120px; padding: 11px; text-align: center; letter-spacing: 6px; font-size: 18px;
+    border-radius: 12px; border: 1px solid var(--card-border);
+    background: rgba(0, 0, 0, 0.2); color: var(--text);
+  }
+  :root[data-theme="day"] #pinInput { background: rgba(255,255,255,0.8); }
+  #pinBtn { margin-top: 0; padding: 11px 18px; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  #letter { display: none; opacity: 0; transition: opacity 2s ease; }
+  #letter.show { opacity: 1; }
+  #letter h3 { margin: 0 0 12px; color: var(--gold); font-size: 22px; }
+  #letter p { line-height: 1.65; font-size: 16px; margin: 0 0 12px; white-space: pre-line; }
+  #letter .sign { color: var(--pink); font-weight: 600; margin-top: 18px; }
+
+
+  /* ---------- Наши треки ---------- */
+  .vinyl-stage { position: relative; width: 300px; max-width: 100%; height: 290px; margin: 4px auto 6px; }
+  .vinyl-shadow { position: absolute; left: 14px; top: 28px; width: 250px; height: 250px; border-radius: 50%; box-shadow: 0 14px 34px rgba(0,0,0,0.45), 0 0 40px var(--shadow); }
+  .record {
+    position: absolute; left: 10px; top: 20px; width: 250px; height: 250px; border-radius: 50%;
+    background:
+      radial-gradient(circle, transparent 0 33%, rgba(255,255,255,0.05) 33.4%, transparent 34%),
+      repeating-radial-gradient(circle at center, #15101b 0 1.6px, #07050a 1.7px 3.2px),
+      #0a070d;
+    box-shadow: inset 0 0 0 3px #1c1524, inset 0 0 22px rgba(0,0,0,0.9);
+    animation: vinylSpin 5.5s linear infinite;
+    animation-play-state: paused;
+  }
+  .vinyl-stage.playing .record { animation-play-state: running; }
+  @keyframes vinylSpin { to { transform: rotate(360deg); } }
+  .record .label {
+    position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b8, var(--gold) 38%, var(--pink) 100%);
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.35), 0 0 16px var(--shadow);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; color: #2a1a05;
+  }
+  .record .label::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #0a070d; box-shadow: inset 0 0 3px #000; }
+  .record .label span { position: absolute; top: 10px; font-size: 15px; opacity: 0.85; }
+  .record-sheen {
+    position: absolute; left: 10px; top: 20px; width: 250px; height: 250px; border-radius: 50%; pointer-events: none;
+    background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,0.20) 13%, transparent 20% 52%, rgba(255,255,255,0.14) 63%, transparent 70% 100%);
+    mix-blend-mode: screen;
+  }
+  .tonearm {
+    position: absolute; left: 263px; top: 26px; width: 14px; height: 196px;
+    transform-origin: 7px 7px; transform: rotate(-12deg);
+    transition: transform 1.1s cubic-bezier(.4,.1,.2,1);
+    pointer-events: none;
+  }
+  .vinyl-stage.playing .tonearm { transform: rotate(27deg); }
+  .tonearm .arm { position: absolute; left: 5px; top: 7px; width: 4px; height: 170px; border-radius: 3px; background: linear-gradient(90deg, var(--muted), var(--text) 50%, var(--muted)); box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+  .tonearm .head { position: absolute; left: 1px; top: 172px; width: 12px; height: 22px; border-radius: 3px 3px 5px 5px; background: linear-gradient(180deg, var(--gold), var(--pink)); box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+  .tonearm-base { position: absolute; left: 255px; top: 18px; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--text), var(--muted) 70%); border: 2px solid var(--card-border); box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+  .tonearm-base::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--gold); }
+  .now-title { text-align: center; font-weight: 600; font-size: 16px; margin: 4px 0 14px; min-height: 22px; line-height: 1.35; }
+  .player { display: flex; align-items: center; gap: 10px; }
+  #playBtn { flex: none; width: 46px; height: 46px; border: none; border-radius: 50%; font-size: 18px; cursor: pointer; color: #2a1a05; background: linear-gradient(135deg, var(--gold), var(--pink)); box-shadow: 0 4px 18px var(--shadow); }
+  #playBtn:active { transform: scale(0.94); }
+  #seek { flex: 1; min-width: 0; height: 22px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; --pct: 0%; }
+  #seek::-webkit-slider-runnable-track { height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--pink)) 0 0 / var(--pct) 100% no-repeat, var(--card-border); }
+  #seek::-moz-range-track { height: 5px; border-radius: 99px; background: var(--card-border); }
+  #seek::-moz-range-progress { height: 5px; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--pink)); }
+  #seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%; border: none; background: var(--gold); box-shadow: 0 0 10px var(--shadow); }
+  #seek::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: none; background: var(--gold); }
+  #timeLbl { flex: none; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 78px; text-align: right; }
+  .track-card {
+    display: block; width: 100%; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
+    padding: 16px; margin-bottom: 14px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    transition: border-color 0.3s, background 0.3s, transform 0.2s;
+  }
+  .track-card:active { transform: scale(0.985); }
+  .track-card.active { border-color: var(--gold); background: rgba(255,117,160,0.12); }
+  .track-card .tn { font-size: 12px; color: var(--pink); font-weight: 600; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .track-card .tt { font-weight: 600; font-size: 16px; line-height: 1.35; margin-bottom: 6px; }
+  .track-card.active .tt { color: var(--gold); }
+  .track-card .ts { font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  :root[data-theme="day"] .track-card .ts { color: #5c4650; }
+  #tracksList { margin-top: 4px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 30px); z-index: 100;
+    padding: 11px 18px; border-radius: 999px;
+    background: rgba(30, 20, 40, 0.95); color: #fff; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: all 0.4s;
+    max-width: 90%; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
+  .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 6px 0 0; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <canvas id="bgCanvas"></canvas>
+  <div class="glow"></div>
+
+  <div id="topbar">
+    <button id="replayBtn" type="button" title="Пересмотреть вступление" aria-label="Пересмотреть вступление">↺</button>
+    <button id="themeToggle" type="button">🌙 Звёздная ночь</button>
+  </div>
+
+  <!-- Вступление -->
+  <div id="intro">
+    <div id="introLines"></div>
+    <div id="introGuide">
+      <p class="guide-title">Что внутри</p>
+      <div class="guide-item"><span class="gi">✨</span><p><b>Вселенная</b> - наши таймеры и созвездие.</p></div>
+      <div class="guide-item"><span class="gi">🎵</span><p><b>Треки</b> -  песни, с которыми ты у меня асоциируешься.</p></div>
+      <div class="guide-item"><span class="gi">💐</span><p><b>Наш букет</b> - цветы за каждый месяц.</p></div>
+      <div class="guide-item"><span class="gi">💌</span><p><b>Письма</b> - главное поздравление и капсула времени на нашу годовщину.</p></div>
+    </div>
+    <button id="openBtn" type="button"></button>
+  </div>
+
+  <!-- Вкладка 1: Вселенная -->
+  <main class="screen active" id="screen-universe">
+    <div class="title-main" id="mainTitle"></div>
+
+    <section>
+      <p class="timer-label" id="knownLabel"></p>
+      <div class="timer" id="knownTimer"></div>
+      <p class="timer-label" id="togetherLabel"></p>
+      <div class="timer" id="togetherTimer"></div>
+    </section>
+
+    <section>
+      <h2 id="constTitle"></h2>
+      <p class="hint" id="constHint"></p>
+      <div id="constWrap"><canvas id="constCanvas"></canvas></div>
+      <div id="monthCard"></div>
+    </section>
+    <div class="footer" id="footer"></div>
+  </main>
+
+  <!-- Вкладка: Наши треки -->
+  <main class="screen" id="screen-tracks">
+    <div class="title-main">Треки 🎵</div>
+    <section>
+      <div class="vinyl-stage" id="vinylStage">
+        <div class="vinyl-shadow"></div>
+        <div class="record"><div class="label"><span>♥</span></div></div>
+        <div class="record-sheen"></div>
+        <div class="tonearm-base"></div>
+        <div class="tonearm"><div class="arm"></div><div class="head"></div></div>
+      </div>
+      <div class="now-title" id="nowTitle"></div>
+      <div class="player">
+        <button id="playBtn" type="button" aria-label="Играть / пауза">▶</button>
+        <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Перемотка" disabled>
+        <span id="timeLbl">0:00 / 0:00</span>
+      </div>
+    </section>
+    <div id="tracksList"></div>
+  </main>
+
+  <!-- Вкладка 2: Букет -->
+  <main class="screen" id="screen-bouquet">
+    <div class="title-main" id="bouquetTitle"></div>
+    <section>
+      <p class="hint" id="bouquetHint"></p>
+      <div id="bouquetWrap"><canvas id="bouquetCanvas"></canvas></div>
+      <p id="bouquetInfo"></p>
+    </section>
+  </main>
+
+  <!-- Вкладка 3: Письма -->
+  <main class="screen" id="screen-letters">
+    <div class="title-main" id="lettersTitle"></div>
+
+    <section>
+      <h2 id="capsuleTitle"></h2>
+      <p class="hint" id="capsuleHint"></p>
+      <div id="capsuleWrite">
+        <textarea id="capsuleText" maxlength="5000"></textarea>
+        <button class="btn" id="sealBtn" type="button"></button>
+      </div>
+      <div id="sealed">
+        <div class="envelope" id="capsuleEnvelope" role="button" aria-label="Секретный замок капсулы" tabindex="0"><div class="flap"></div><div class="wax">♥</div></div>
+        <p class="sealed-note" id="sealedNote"></p>
+        <button class="btn" id="copyBtn" type="button"></button>
+        <div id="capsulePinRow" style="display:none; margin-top:12px; gap:8px; justify-content:center;">
+          <input id="capsulePinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" aria-label="Секретный ПИН-код" style="width:120px;padding:11px;text-align:center;letter-spacing:6px;font-size:18px;border-radius:12px;border:1px solid var(--card-border);background:rgba(0,0,0,.2);color:var(--text);">
+          <button class="btn" id="capsulePinBtn" type="button" style="margin-top:0;padding:11px 18px;">OK</button>
+        </div>
+      </div>
+      <button class="capsule-code-toggle" id="capsuleCodeToggle" type="button" aria-expanded="false" aria-controls="capsuleDecodePanel">🔑 У меня уже есть код капсулы</button>
+      <div id="capsuleDecodePanel" style="display:none; margin-top:16px;">
+        <p class="hint">Есть секретный код? Вставь его сюда, чтобы открыть капсулу.</p>
+        <textarea id="capsuleCodeInput" maxlength="12000" rows="3" style="min-height:82px;" placeholder="CAPSULE2027_..."></textarea>
+        <button class="btn" id="decodeCapsuleBtn" type="button">🔓 Расшифровать послание</button>
+        <p id="capsuleStatus" class="sealed-note" aria-live="polite"></p>
+        <div id="capsuleMessage" style="display:none; margin-top:16px; padding:16px; border:1px solid var(--card-border); border-radius:16px; background:rgba(255,117,160,.1); white-space:pre-wrap; line-height:1.65;"></div>
+      </div>
+    </section>
+
+    <section id="letterSection">
+      <div id="lockBox">
+        <h2 id="letterTitle"></h2>
+        <div id="lockIcon" role="button" aria-label="Замок">🔒</div>
+        <div id="lockCountdown"></div>
+        <p class="hint" id="lockHint"></p>
+        <div id="pinRow">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+          <button class="btn" id="pinBtn" type="button">OK</button>
+        </div>
+      </div>
+      <div id="letter"></div>
+    </section>
+  </main>
+
+  <audio id="trackAudio" preload="none" playsinline></audio>
+
+  <!-- Нижнее меню -->
+  <nav id="nav">
+    <button class="tab active" type="button" data-tab="universe"><span class="ic">✨</span><span>Вселенная</span></button>
+    <button class="tab" type="button" data-tab="tracks"><span class="ic">🎵</span><span>Треки</span></button>
+    <button class="tab" type="button" data-tab="bouquet"><span class="ic">💐</span><span>Наш букет</span></button>
+    <button class="tab" type="button" data-tab="letters"><span class="ic">💌</span><span>Письма</span></button>
+  </nav>
+</div>
+
+<div id="toast"></div>
+<canvas id="fxCanvas"></canvas>
+
+<script>
+/* =====================================================================
+   КОНФИГУРАЦИЯ — здесь живут все тексты, даты и настройки.
+   ===================================================================== */
+const CONFIG = {
+  name: "Алиса",
+
+  dates: {
+    known: "2026-05-01T00:00:00+03:00",
+    together: "2026-06-02T00:00:00+03:00",
+    letterUnlock: "2026-12-02T00:00:00+03:00",
+    capsuleOpen: "2027-06-02T00:00:00+03:00"
+  },
+
+  // Первый цветок букета растёт с этой даты (день/месяц/год по UTC+3)
+  bouquetStart: { year: 2026, month: 6, day: 2 },
+
+  pin: "0206",
+  secretTaps: 5,
+  secretTapGapMs: 900,
+
+  intro: {
+    lines: [
+      "1 мая 2026 благодаря такому адскому месту как дайвинчик...",
+      "Лайкнуть тебя в ответ - стало моим лучшим решением в жизни. Затем ты написала первой, потом все закрутилось, завертелось и...",
+      "в конце мая я написал, что ты мне, наверное, нравишься, потому что не знал как это точно ощущается и боялся сделать больно.",
+      "2 июня я отправил то самое сообщение, после которого все и началось...",
+      "Прошло полгода. И за это время ты стала для меня буквально всем."
+    ],
+    delayMs: 2600,
+    button: "Открыть нашу вселенную ✨"
+  },
+
+  ui: {
+    title: "Наша вселенная",
+    knownLabel: "Мы знакомы уже:",
+    togetherLabel: "Мы вместе уже:",
+    units: ["дней", "часов", "минут", "секунд"],
+    constTitle: "✨ Наше созвездие",
+    constHint: "Одна звезда — один месяц. Звёзды постепенно нарисуют нашего котика. Нажми на любую горящую звезду, чтобы открыть события месяца",
+    futureMonth: "Этот месяц ещё впереди 🤍",
+    bouquetTitle: "Наш букет 💐",
+    bouquetHint: "Каждого 2-го числа в букете распускается новый цветок, а между датами он растёт. Нажимай на цветы, бутон и на фон.",
+    bouquetCount: (n, d, hasBud) => hasBud
+      ? `Распустилось цветов: <b>${n}</b> • Следующий расцветёт через <b>${d}</b> дн.`
+      : `Распустилось цветов: <b>${n}</b>`,
+    lettersTitle: "Письма 💌",
+    capsuleTitle: "💌 Письмо в будущее",
+    capsuleHint: "Напиши нам двоим на нашу первую годовщину - 2 июня 2027.",
+    capsulePlaceholder: "Ну шо ты, сама не придумаешь что-ли? Тут без подсказок, пусть будет от твоего чистого сердца. Я в тебя верю. Кстати, ключ будет у тебя, и я не смогу прочитать, пока не наступит 2 июня 2027 года.",
+    sealBtn: "🕯️ Запечатать до 2 июня 2027",
+    sealedNote: "Письмо запечатано до 2 июня 2027 🤍",
+    copyBtn: "📋 Скопировать секретный код капсулы",
+    unsealBtn: "Распечатать и дописать",
+    copied: "Скопировано! Теперь отправь мне 💛",
+    copyFail: "Не получилось скопировать — выдели текст вручную",
+    emptyCapsule: "Сначала напиши хоть пару слов 🙂",
+    letterTitle: "💛 Секрет 2.12",
+    lockHint: "Откроется в полночь 2 декабря",
+    lockedIn: "Откроется через",
+    wrongPin: "Неверный код",
+    themeNight: "🌙 Звёздная ночь",
+    themeDay: "☀️ Уютный день",
+    footer: "Сделано специально для тебя"
+  },
+
+  /* Созвездие: 1 объект = 1 месяц = 1 звезда на контуре сердца.
+     unlock — когда звезда «зажигается» (по умолчанию — 1-е число месяца). */
+  CONSTELLATION: [
+    {
+      month: "Май",
+      unlock: "2026-05-01T00:00:00+03:00",
+      events: [
+        { date: "", title: "знакомство", text: "" },
+        { date: "", title: "первый комплимент", text: "" },
+        { date: "", title: "первая прогулка", text: "" },
+        { date: "", title: "прогулка 2 на 2", text: "" }
+      ]
+    },
+    {
+      month: "Июнь",
+      unlock: "2026-06-01T00:00:00+03:00",
+      events: [
+        { date: "", title: "признание и начало", text: "" },
+        { date: "", title: "первая дача, первый букет, первые долгие объятия и первое держание за руки(ну я хз как это назвать еще)", text: "" },
+        { date: "", title: "твоя поездка в Болгарию", text: "" }
+      ]
+    },
+    {
+      month: "Июль",
+      unlock: "2026-07-01T00:00:00+03:00",
+      events: [
+        { date: "", title: "шашлыки", text: "" },
+        { date: "", title: "мой др", text: "" },
+        { date: "", title: "твой папа узнал о моем существовании, смотрели твоё имя со всякой китайской едой", text: "" }
+      ]
+    },
+    {
+      month: "Август",
+      unlock: "2026-08-01T00:00:00+03:00",
+      events: [
+        { date: "", title: "дача с шарфом и первым поцелуем", text: "" },
+        { date: "", title: "ты познакомилась с моими родителями", text: "" },
+        { date: "", title: "я впервые побывал у тебя в гостях(ты пиздец убиралась перед моим приходом)", text: "" }
+      ]
+    },
+    {
+      month: "Сентябрь",
+      unlock: "2026-09-01T00:00:00+03:00",
+      events: [
+        { date: "", title: "твой др", text: "" },
+        { date: "", title: "брдыщ", text: "" },
+        { date: "", title: "дрифт", text: "" }
+      ]
+    },
+    {
+      month: "Октябрь",
+      unlock: "2026-10-01T00:00:00+03:00",
+      events: []
+    },
+    {
+      month: "Ноябрь",
+      unlock: "2026-11-01T00:00:00+03:00",
+      events: []
+    },
+    {
+      month: "Декабрь",
+      unlock: "2026-12-02T00:00:00+03:00",
+      events: [
+        { date: "2 декабря", title: "Полгода", text: "Шесть месяцев. Это не так уж много, если считать в календаре, и очень много, если считать в том, как ты изменила мои дни." }
+      ]
+    }
+  ],
+
+ letter: {
+    title: "С полугодием нас",
+    text: `Да уж... текст, текст, текст... это ведь я, вроде, умею писать, а? Хотя... за эти полгода ты точно знаешь, что пишу я лучше, чем говорю. Все-таки много я тебе писал всего... просто... даже не знаю почему, если честно. То, что сейчас перестал, — не значит, что я перестал часто думать о тебе. Я часто думаю о тебе, очень. Просто... просто я уже уверен в тебе. На все 100%, было бы больше, был бы уверен больше.
+
+Тогда я очень боялся тебя моментально потерять, наверное, поэтому постоянно тебе писал тексты о том, как сильно люблю тебя. Я не в том плане, что сейчас не боюсь тебя потерять... я очень боюсь. Даже не описать насколько. Пока я писал это предложение, у меня даже глаза намокли... странно. Бля, я сейчас расплачусь... что ж такое-то... ты даже не представляешь, насколько сильно я боюсь потерять тебя. Ты... ты стала для меня всем. Ты важнее всего для меня. Я... я просто не знаю как описать... я не думал, что такое может быть. Но сейчас, когда у меня слезы наворачиваются просто от того, что я пишу для тебя это письмо... боже мой... я не знаю, что писать дальше.
+
+Я очень сильно тебя люблю. Очень боюсь тебя потерять. Иногда я представляю, что бы могло быть, случись это... я бы не смог. Я бы не знал, как жить дальше. Разве жизнь без тебя — это жизнь? А еще... я стал бояться, что с тобой вдруг что-то случится. Иногда задумываюсь об этом и так страшно становится... ну и хорошо, что все хорошо. Знаешь... я правда не знаю, что писать. У меня нет и не было никакого плана для этого письма. Нет плана на то, каким оно будет по размеру. Я... я просто пишу свои мысли ровно так, как они идут в голове. Поэтому есть и троеточия.
+
+Наверное, отдельно перейду к важному... хотя... а может сказать лично? Хотя есть опасность, что я опять не смогу. Но знаешь... после последнего разговора о том... мне стало как-то легче. Во всем. Я перестал так сильно бояться что-то не то сказать, перестал бояться касаться тебя. Когда я приезжал подарить шоколадки и то, что родители тебе привезли... помнишь, я взял твою руку, чтобы согреться? Так вот... раньше я бы не смог так сделать. Серьёзно. Я бы не смог спонтанно взять тебя за руку. Затем на улице я взял твою руку и сунул в свой карман. Раньше я бы боялся. Но сейчас... вроде все поменялось. Я перестаю бояться, потому что... потому что рассказал самую страшную для меня тему. То, чего я очень боялся.
+
+Мне правда очень нравится утыкаться тебе в... ну... хотя похуй. Или не... ну надеюсь, ты меня не отпиздишь. Мне нравится утыкаться тебе в грудь. Ну это ведь так называется... бляяя, щас зарою себя. Ну в общем... мне правда нравится это делать. Знаешь... так я чувствую себя в безопасности. Не знаю даже как описать... будто утыкаюсь во что-то тёплое и одновременно... крепкое? Что-то тёплое, но от чего чувствую защиту. Я... я не знаю. Я будто ребёнком маленьким становлюсь, когда так делаю. Поэтому мне это так нравится... я бы хотел просто утыкаться в тебя... просто... не знаю... я могу быть таким только с тобой. И только с тобой я чувствую себя в безопасности. Я бы мог так уткнувшись быть долго... но, к сожалению, это не очень удобно. Но... я бы правда хотел уткнуться в тебя наподольше. Очень хотел бы.
+
+Ладно... раз уж я решил все важное сказать лично... если ты, конечно, не против. Как прочитаешь это, то напиши мне, не против ли ты, чтобы я произнёс все то лично на встрече.
+
+И еще... я давно думал об этом попросить, но боялся... а теперь, может быть, можно... Ты знаешь, что моя главная мечта уже исполнилась. Исполнилась ровно тогда, когда ты написала мне первые сообщения. А через время я сам уже осознал это. И ведь это правда... нужно ли мне что-то в жизни кроме тебя? Я имею ввиду глобального. Нет. Твердое нет. Не уверен, что понятно выражаюсь... просто я очень уставший и уже 00:14. Но зато так лучше идёт текст. В общем, у меня осталась еще одна мечта, которая вполне осуществима. Япония, конечно, тоже осуществима, но далеко не настолько. Короче, когда прочитаешь это, задай мне, пожалуйста, вопрос про мою мечту.
+
+В общем-то, это, наверное, и все, раз уж я решил сказать все важное лично на выходных. Надеюсь, ты не устала от такого количества букв.`,
+    sign: "Спасибо, что ты есть. Я очень сильно тебя люблю, вась ♡"
+  },
+};
+
+const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+
+/* =====================================================================
+   ВСПОМОГАТЕЛЬНОЕ
+   ===================================================================== */
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, "0");
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* =====================================================================
+   ТЕМА
+   ===================================================================== */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("themeToggle").textContent = theme === "day" ? CONFIG.ui.themeDay : CONFIG.ui.themeNight;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "day" ? "#fffdf5" : "#09060d");
+  store.set("theme", theme);
+}
+$("themeToggle").addEventListener("click", () => {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "day" ? "night" : "day");
+});
+applyTheme(store.get("theme") === "day" ? "day" : "night");
+
+/* =====================================================================
+   ФОН: МЕРЦАЮЩИЕ ЗВЁЗДЫ
+   ===================================================================== */
+(function bgStars() {
+  const cv = $("bgCanvas");
+  const ctx = cv.getContext("2d");
+  let w = 0, h = 0, stars = [];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    w = r.width; h = r.height;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.round((w * h) / 4500);
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.4 + 0.3, ph: Math.random() * Math.PI * 2, sp: Math.random() * 1.5 + 0.4
+    }));
+  }
+  function frame(t) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = cssVar("--star");
+    const day = document.documentElement.getAttribute("data-theme") === "day";
+    for (const s of stars) {
+      const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t / 1000 * s.sp + s.ph));
+      ctx.globalAlpha = day ? a * 0.55 : a;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+
+/* =====================================================================
+   ТЕКСТЫ ИНТЕРФЕЙСА
+   ===================================================================== */
+function fillTexts() {
+  const u = CONFIG.ui;
+  $("mainTitle").textContent = u.title;
+  $("knownLabel").textContent = u.knownLabel;
+  $("togetherLabel").textContent = u.togetherLabel;
+  $("constTitle").textContent = u.constTitle;
+  $("constHint").textContent = u.constHint;
+  $("bouquetTitle").textContent = u.bouquetTitle;
+  $("bouquetHint").textContent = u.bouquetHint;
+  $("lettersTitle").textContent = u.lettersTitle;
+  $("capsuleTitle").textContent = u.capsuleTitle;
+  $("capsuleHint").textContent = u.capsuleHint;
+  $("capsuleText").placeholder = u.capsulePlaceholder;
+  $("sealBtn").textContent = u.sealBtn;
+  $("sealedNote").textContent = u.sealedNote;
+  $("copyBtn").textContent = u.copyBtn;
+  $("letterTitle").textContent = u.letterTitle;
+  $("lockHint").textContent = u.lockHint;
+  $("footer").textContent = u.footer;
+  $("openBtn").textContent = CONFIG.intro.button;
+  applyTheme(document.documentElement.getAttribute("data-theme"));
+}
+fillTexts();
+
+/* =====================================================================
+   НАВИГАЦИЯ ПО ВКЛАДКАМ
+   ===================================================================== */
+function switchTab(name) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === "screen-" + name));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+  store.set("lastTab", name);
+  const scr = $("screen-" + name);
+  if (scr) scr.scrollTop = 0;
+  setTimeout(() => { layoutConstellation(); layoutBouquet(); }, 30);
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+
+/* =====================================================================
+   НАШИ ТРЕКИ — виниловый проигрыватель
+   ===================================================================== */
+(function tracksPlayer() {
+  const TRACKS = [
+    { file: "song1.mp3", title: "KSB muzic — «Ослепительна»", story: "Я просто думал над тем, какие песни ассоцируются у меня с тобой, и... Эта песня на первом месте. Ну, думаю ты сама все прекрасно понимаешь. Все-таки эту песню ты знаешь " },
+    { file: "song2.mp3", title: "Монеточка — «Запорожец»", story: "Здесь... Если честно, сам до конца не знаю почему именно она. Думаю, что... Да не знаю. Просто думаю о тебе, когда играет эта песня. Особенно строчка «С лучшей девушкой в этом городе» попадает точно в цель. Как-то так" },
+    { file: "song3.mp3", title: "Секрет — «Моя любовь на пятом этаже»", story: "Помнишь в июне мы переписывались и ты писала какая музыка у тебя играет, а я ее слушал? Тогда я узнал, что ты тоже слушаешь мазяку, и с того момента начал слушать русскую музыку. Ты, так сказать, привила мне любовь к русской музыке. За это огромное спасибо. Без этого я бы не смог сделать эту вкладку с треками. А тогда... тогда у тебя заиграла эта песня. Ты писала:«О. Ты же на пятом этаже? У меня песня. Моя любовь на пятом этаже сейчас. Сейчас». Мне тогда было безумно приятно и тепло, а еще... от смущения я начал писать что попало. Вот так вот" }
+  ];
+  const audio = $("trackAudio");
+  const stage = $("vinylStage");
+  const playBtn = $("playBtn");
+  const seek = $("seek");
+  const timeLbl = $("timeLbl");
+  const list = $("tracksList");
+  let cur = 0;
+  let loaded = -1;   // индекс трека, чей src уже установлен
+  let dragging = false;
+
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    sec = Math.floor(sec);
+    return Math.floor(sec / 60) + ":" + pad(sec % 60);
+  }
+
+  list.innerHTML = TRACKS.map((t, i) =>
+    `<button class="track-card" type="button" data-i="${i}"><div class="tn">ТРЕК ${i + 1}</div><div class="tt"></div><div class="ts"></div></button>`
+  ).join("");
+  const cards = Array.from(list.querySelectorAll(".track-card"));
+  cards.forEach((c, i) => {
+    c.querySelector(".tt").textContent = TRACKS[i].title;
+    c.querySelector(".ts").textContent = TRACKS[i].story;
+    c.addEventListener("click", () => playTrack(i));
+  });
+
+  function markActive() {
+    cards.forEach((c, i) => c.classList.toggle("active", i === cur));
+    $("nowTitle").textContent = TRACKS[cur].title;
+  }
+
+  function updateProgress() {
+    const d = audio.duration;
+    const ct = audio.currentTime || 0;
+    const ok = isFinite(d) && d > 0;
+    seek.disabled = !ok;
+    if (!dragging) seek.value = ok ? Math.round(ct / d * 1000) : 0;
+    seek.style.setProperty("--pct", (seek.value / 10) + "%");
+    timeLbl.textContent = fmt(dragging && ok ? seek.value / 1000 * d : ct) + " / " + fmt(ok ? d : 0);
+  }
+
+  function setPlayingUI(on) {
+    stage.classList.toggle("playing", on);
+    playBtn.textContent = on ? "⏸" : "▶";
+  }
+
+  function tryPlay() {
+    const pr = audio.play();
+    if (pr && typeof pr.catch === "function") {
+      pr.catch(() => {
+        setPlayingUI(false);
+        toast("Не удалось воспроизвести " + TRACKS[cur].file + " 🎵");
+      });
+    }
+  }
+
+  function loadTrack(i) {
+    cur = i;
+    markActive();
+    if (loaded !== i) {
+      audio.src = TRACKS[i].file;
+      loaded = i;
+    }
+    updateProgress();
+  }
+
+  function playTrack(i) {
+    if (i === cur && loaded === i) {
+      if (audio.paused) tryPlay(); else audio.pause();
+      return;
+    }
+    audio.pause();
+    loadTrack(i);
+    audio.currentTime = 0;
+    tryPlay();
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (loaded < 0) loadTrack(cur);
+    if (audio.paused) tryPlay(); else audio.pause();
+  });
+
+  seek.addEventListener("input", () => { dragging = true; updateProgress(); });
+  seek.addEventListener("change", () => {
+    const d = audio.duration;
+    if (isFinite(d) && d > 0) audio.currentTime = seek.value / 1000 * d;
+    dragging = false;
+    updateProgress();
+  });
+
+  audio.addEventListener("play", () => setPlayingUI(true));
+  audio.addEventListener("pause", () => setPlayingUI(false));
+  audio.addEventListener("timeupdate", updateProgress);
+  audio.addEventListener("loadedmetadata", updateProgress);
+  audio.addEventListener("durationchange", updateProgress);
+  audio.addEventListener("ended", () => {
+    if (cur < TRACKS.length - 1) {
+      loadTrack(cur + 1);
+      audio.currentTime = 0;
+      tryPlay();
+    } else {
+      setPlayingUI(false);
+      audio.currentTime = 0;
+      updateProgress();
+    }
+  });
+  audio.addEventListener("error", () => {
+    if (loaded < 0) return;
+    setPlayingUI(false);
+    toast("Не найден файл " + TRACKS[cur].file + " рядом с index.html");
+  });
+
+  markActive();
+  updateProgress();
+})();
+
+/* =====================================================================
+   ВСТУПЛЕНИЕ (показывается один раз; ↺ — пересмотр)
+   ===================================================================== */
+const INTRO_KEY = "alisa_intro_seen_v1";
+let introTimers = [];
+
+function playIntro() {
+  const intro = $("intro");
+  const box = $("introLines");
+  introTimers.forEach(clearTimeout);
+  introTimers = [];
+  box.innerHTML = "";
+  $("openBtn").classList.remove("show");
+  $("introGuide").classList.remove("show");
+  intro.style.display = "flex";
+  intro.classList.remove("fade");
+
+  const lines = CONFIG.intro.lines.map((txt) => {
+    const p = document.createElement("p");
+    p.className = "intro-line";
+    p.textContent = txt;
+    box.appendChild(p);
+    return p;
+  });
+  lines.forEach((p, i) => {
+    introTimers.push(setTimeout(() => p.classList.add("show"), 900 + i * CONFIG.intro.delayMs));
+  });
+  introTimers.push(setTimeout(() => $("introGuide").classList.add("show"), 900 + lines.length * CONFIG.intro.delayMs));
+  introTimers.push(setTimeout(() => $("openBtn").classList.add("show"), 900 + lines.length * CONFIG.intro.delayMs + 700));
+}
+
+$("openBtn").addEventListener("click", () => {
+  store.set(INTRO_KEY, "1");
+  $("intro").classList.add("fade");
+  switchTab("universe");
+  setTimeout(() => { $("intro").style.display = "none"; }, 1500);
+});
+$("replayBtn").addEventListener("click", playIntro);
+
+if (store.get(INTRO_KEY) === "1") {
+  $("intro").style.display = "none";
+} else {
+  playIntro();
+}
+
+/* =====================================================================
+   ТАЙМЕРЫ
+   ===================================================================== */
+function buildTimer(el) {
+  el.innerHTML = CONFIG.ui.units.map((u) => `<div class="tbox"><b>00</b><span>${u}</span></div>`).join("");
+  return el.querySelectorAll("b");
+}
+const knownEls = buildTimer($("knownTimer"));
+const togetherEls = buildTimer($("togetherTimer"));
+
+function updateTimer(els, iso) {
+  const diff = Math.max(0, Date.now() - new Date(iso).getTime());
+  const s = Math.floor(diff / 1000);
+  els[0].textContent = Math.floor(s / 86400);
+  els[1].textContent = pad(Math.floor((s % 86400) / 3600));
+  els[2].textContent = pad(Math.floor((s % 3600) / 60));
+  els[3].textContent = pad(s % 60);
+}
+
+/* =====================================================================
+   СОЗВЕЗДИЕ КОТА — 36 месяцев, плавный контур и мягкое свечение
+   ===================================================================== */
+const constCv = $("constCanvas");
+const cctx = constCv.getContext("2d");
+let constPoints = [];
+let selectedStar = -1;
+let constW = 0, constH = 0;
+
+/* Сидящий котик с пушистым хвостиком: 30 точек по контуру (последняя замыкает контур).
+   Звёзд-месяцев 29 — замыкающая точка совпадает с первой. */
+const CAT_POINTS = [
+  [0.33, 0.14], [0.39, 0.22], [0.46, 0.22], [0.52, 0.14],
+  [0.55, 0.25], [0.55, 0.34], [0.51, 0.41], [0.56, 0.50],
+  [0.60, 0.61], [0.61, 0.72], [0.66, 0.75], [0.75, 0.71],
+  [0.82, 0.61], [0.83, 0.49], [0.77, 0.43], [0.72, 0.47],
+  [0.74, 0.57], [0.68, 0.67], [0.58, 0.81], [0.48, 0.83],
+  [0.37, 0.83], [0.33, 0.79], [0.35, 0.71], [0.34, 0.60],
+  [0.35, 0.49], [0.33, 0.41], [0.28, 0.36], [0.29, 0.29],
+  [0.30, 0.22], [0.33, 0.14]
+];
+const CAT = CAT_POINTS.slice(0, -1);
+const MONTHS_SHORT = ["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+const CONST_START = { year: 2026, month: 5 }; // май 2026
+
+/* Ровно 36 звёзд: май 2026 — апрель 2029. Первые события
+   берутся из конфигурации, будущие месяцы создаются автоматически. */
+const STARS = CAT.map((_, i) => {
+  if (CONFIG.CONSTELLATION[i]) return CONFIG.CONSTELLATION[i];
+  const m0 = CONST_START.month - 1 + i;
+  const y = CONST_START.year + Math.floor(m0 / 12);
+  const mi = m0 % 12;
+  return {
+    month: MONTHS_RU[mi] + " " + y,
+    unlock: new Date(Date.UTC(y, mi, 1, -3, 0, 0)).toISOString(),
+    events: [{ date: MONTHS_RU[mi] + " " + y, title: "Новая звезда зажглась ✨", text: "Этот месяц мы напишем вместе. Дополни его в CONFIG.CONSTELLATION: смешные моменты, места и фразы." }]
+  };
+});
+
+function starShort(i) {
+  const m0 = CONST_START.month - 1 + i;
+  const y = CONST_START.year + Math.floor(m0 / 12);
+  return MONTHS_SHORT[m0 % 12] + (y !== CONST_START.year ? " ’" + String(y).slice(2) : "");
+}
+function isActiveStar(i) {
+  return Date.now() >= new Date(STARS[i].unlock).getTime();
+}
+function nextStarIndex() {
+  for (let i = 0; i < STARS.length; i++) if (!isActiveStar(i)) return i;
+  return -1;
+}
+
+/* Перевод координат опорных точек в сглаженный кубический контур.
+   Каждая звезда остаётся точной точкой попадания для клика. */
+function traceCatSegment(ctx, pts, i) {
+  const p2 = pts[(i + 1) % pts.length];
+  ctx.lineTo(p2.x, p2.y);
+}
+function layoutConstellation() {
+  const rect = constCv.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  if (Math.abs(rect.width - constW) < 0.5 && constPoints.length === STARS.length) return;
+  constW = rect.width;
+  constH = Math.round(constW * 1.12);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  constCv.style.height = constH + "px";
+  constCv.width = constW * dpr;
+  constCv.height = constH * dpr;
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const padX = 25, padTop = 18, padBot = 18;
+  const iw = constW - padX * 2, ih = constH - padTop - padBot;
+  constPoints = STARS.map((item, i) => ({
+    x: padX + CAT[i][0] * iw,
+    y: padTop + CAT[i][1] * ih,
+    item
+  }));
+}
+
+function drawTinyStar(ctx, x, y, r, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4 - Math.PI / 2;
+    const rr = k % 2 === 0 ? r : r * 0.28;
+    const px = x + Math.cos(a) * rr;
+    const py = y + Math.sin(a) * rr;
+    k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function renderConstellation(t) {
+  requestAnimationFrame(renderConstellation);
+  layoutConstellation();
+  if (!constW || !$("screen-universe").classList.contains("active")) return;
+  cctx.clearRect(0, 0, constW, constH);
+  const gold = cssVar("--gold");
+  const pink = cssVar("--pink");
+  const text = cssVar("--text");
+  const n = constPoints.length;
+  const nextIdx = nextStarIndex();
+
+  /* Хорошо различимый, но деликатный будущий контур. */
+  cctx.save();
+  cctx.beginPath();
+  cctx.moveTo(constPoints[0].x, constPoints[0].y);
+  for (let i = 0; i < n; i++) traceCatSegment(cctx, constPoints, i);
+  cctx.closePath();
+  cctx.strokeStyle = "rgba(255, 228, 108, 0.25)";
+  cctx.lineWidth = 2.1;
+  cctx.lineCap = "round";
+  cctx.lineJoin = "round";
+  cctx.shadowColor = "rgba(255, 228, 108, 0.16)";
+  cctx.shadowBlur = 7;
+  cctx.stroke();
+  cctx.restore();
+
+  /* Тонкая внутренняя подсветка пройденного участка.
+     Каждый сегмент — гладкая кривая, а не ломаная. */
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    if (!(isActiveStar(i) && isActiveStar(j))) continue;
+    cctx.save();
+    cctx.beginPath();
+    cctx.moveTo(constPoints[i].x, constPoints[i].y);
+    traceCatSegment(cctx, constPoints, i);
+    const grad = cctx.createLinearGradient(
+      constPoints[i].x, constPoints[i].y,
+      constPoints[j].x, constPoints[j].y
+    );
+    grad.addColorStop(0, gold);
+    grad.addColorStop(1, pink);
+    cctx.strokeStyle = grad;
+    cctx.lineCap = "round";
+    cctx.lineWidth = 2.8;
+    cctx.globalAlpha = 0.72 + 0.12 * Math.sin(t / 700 + i);
+    cctx.shadowColor = pink;
+    cctx.shadowBlur = 13;
+    cctx.stroke();
+    cctx.globalAlpha = 0.95;
+    cctx.lineWidth = 1.05;
+    cctx.shadowColor = gold;
+    cctx.shadowBlur = 5;
+    cctx.stroke();
+    cctx.restore();
+  }
+
+  /* Глазки, носик и усики — только декор, не кликабельны. */
+  const iw = constW - 50, ih = constH - 36;
+  const faceStar = (x, y) => ({ x: 25 + x * iw, y: 18 + y * ih });
+  const eyeL = faceStar(0.35, 0.30);
+  const eyeR = faceStar(0.45, 0.30);
+  const nose = faceStar(0.31, 0.35);
+  const twinkle = 0.78 + 0.22 * Math.sin(t / 520);
+  cctx.save();
+  cctx.strokeStyle = text;
+  cctx.globalAlpha = 0.35;
+  cctx.lineWidth = 1;
+  cctx.lineCap = "round";
+  [[0.31,0.355,0.21,0.33],[0.31,0.365,0.21,0.385],[0.40,0.355,0.50,0.335],[0.40,0.365,0.50,0.385]].forEach(([x1,y1,x2,y2]) => {
+    const a1 = faceStar(x1, y1), a2 = faceStar(x2, y2);
+    cctx.beginPath(); cctx.moveTo(a1.x, a1.y); cctx.lineTo(a2.x, a2.y); cctx.stroke();
+  });
+  cctx.restore();
+  drawTinyStar(cctx, eyeL.x, eyeL.y, 3.1, gold, 0.88 * twinkle);
+  drawTinyStar(cctx, eyeR.x, eyeR.y, 3.1, gold, 0.88 * twinkle);
+  drawTinyStar(cctx, nose.x, nose.y, 2.5, pink, 0.9);
+
+  /* Тусклые звёзды на каждой точке будущего контура;
+     пройденные месяцы становятся яркими и пульсируют. */
+  const cxm = constW / 2, cym = constH / 2;
+  constPoints.forEach((p, i) => {
+    const on = isActiveStar(i);
+    const sel = i === selectedStar;
+    const dx = p.x - cxm, dy = p.y - cym;
+    const len = Math.hypot(dx, dy) || 1;
+    let lx = p.x + (dx / len) * 15;
+    let ly = p.y + (dy / len) * 15 + 4;
+    let align = Math.abs(dx) < 10 ? "center" : dx > 0 ? "left" : "right";
+    if (align === "left" && lx + 34 > constW) { align = "right"; lx = p.x - 12; }
+    if (align === "right" && lx - 34 < 0) { align = "left"; lx = p.x + 12; }
+    cctx.font = (sel ? "600 " : "400 ") + "10px 'Segoe UI', sans-serif";
+    cctx.textAlign = align;
+
+    if (!on) {
+      const pulse = 0.72 + 0.18 * Math.sin(t / 1050 + i * 1.25);
+      drawTinyStar(cctx, p.x, p.y, i === nextIdx ? 4.2 : 2.7, gold,
+        (i === nextIdx ? 0.72 : 0.43) * pulse);
+      if (i === nextIdx) {
+        cctx.save();
+        cctx.strokeStyle = gold;
+        cctx.lineWidth = 1;
+        cctx.globalAlpha = 0.28 + 0.22 * Math.sin(t / 500);
+        cctx.beginPath();
+        cctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+        cctx.stroke();
+        cctx.restore();
+        cctx.fillStyle = text;
+        cctx.globalAlpha = 0.72;
+        cctx.fillText(starShort(i), lx, ly);
+        cctx.globalAlpha = 1;
+      }
+      return;
+    }
+
+    const pulse = 0.5 + 0.5 * Math.sin(t / 420 + i);
+    const r = sel ? 8 + pulse * 3 : 5 + pulse * 1.25;
+    const glow = cctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 3.2);
+    glow.addColorStop(0, sel ? pink : gold);
+    glow.addColorStop(1, "transparent");
+    cctx.globalAlpha = sel ? 0.9 : 0.58;
+    cctx.fillStyle = glow;
+    cctx.beginPath();
+    cctx.arc(p.x, p.y, r * 3.2, 0, Math.PI * 2);
+    cctx.fill();
+    cctx.globalAlpha = 1;
+    drawTinyStar(cctx, p.x, p.y, r, sel ? "#ffffff" : gold, 1);
+    cctx.fillStyle = sel ? gold : text;
+    cctx.fillText(starShort(i), lx, ly);
+  });
+
+  if (n && constPoints.every((_, i) => isActiveStar(i))) {
+    cctx.textAlign = "center";
+    cctx.fillStyle = pink;
+    cctx.globalAlpha = 0.6 + 0.3 * Math.sin(t / 600);
+    cctx.font = "600 18px 'Segoe UI', sans-serif";
+    cctx.fillText("♥", cxm, cym + 24);
+    cctx.globalAlpha = 1;
+  }
+}
+
+function openMonth(i) {
+  selectedStar = i;
+  const m = STARS[i];
+  const card = $("monthCard");
+  const render = () => {
+    card.innerHTML = `<h3>${m.month}</h3>` + m.events.map((e) =>
+      `<div class="event"><div class="d">${e.date}</div><div class="t">${e.title}</div><div class="x">${e.text}</div></div>`
+    ).join("");
+    card.classList.add("open");
+    setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }), 250);
+  };
+  if (card.classList.contains("open")) {
+    card.classList.remove("open");
+    setTimeout(render, 380);
+  } else {
+    render();
+  }
+}
+
+constCv.addEventListener("click", (e) => {
+  const r = constCv.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  let best = -1, bestD = 30;
+  constPoints.forEach((p, i) => {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  if (best < 0) return;
+  if (!isActiveStar(best)) { toast(CONFIG.ui.futureMonth); return; }
+  openMonth(best);
+});
+window.addEventListener("resize", () => { constW = 0; layoutConstellation(); });
+layoutConstellation();
+requestAnimationFrame(renderConstellation);
+
+/* =====================================================================
+   БУКЕТ
+   ===================================================================== */
+const bCv = $("bouquetCanvas");
+const bctx = bCv.getContext("2d");
+let bW = 0, bH = 0, bS = 1;
+let flowers = [];
+let bHearts = [];
+let bPetals = [];
+let bLabel = null; // {text, x, y, t0}
+
+const BOUQUET_MAX = 36;
+const DAY_MS = 86400000;
+
+// Граница k-го месяца: 2-е число, 00:00 по UTC+3
+function bouquetBoundary(k) {
+  const st = CONFIG.bouquetStart;
+  return Date.UTC(st.year, st.month - 1 + k, st.day, -3, 0, 0);
+}
+
+// complete — число полностью завершённых месяцев (распустившихся цветов)
+// progress — прогресс текущего месяца от 0.0 до 1.0
+function bouquetState() {
+  const now = Date.now();
+  const st = CONFIG.bouquetStart;
+  const startMs = bouquetBoundary(0);
+  let complete = 0;
+  if (now >= startMs) {
+    const sh = new Date(now + 3 * 3600 * 1000);
+    complete = (sh.getUTCFullYear() - st.year) * 12 + (sh.getUTCMonth() + 1 - st.month);
+    while (complete > 0 && bouquetBoundary(complete) > now) complete--;
+    while (bouquetBoundary(complete + 1) <= now) complete++;
+  }
+  complete = Math.min(complete, BOUQUET_MAX);
+  const last = bouquetBoundary(complete);
+  const next = bouquetBoundary(complete + 1);
+  const progress = Math.max(0, Math.min(1, (now - last) / (next - last)));
+  return {
+    complete,
+    progress,
+    hasBud: complete < BOUQUET_MAX,
+    daysLeft: Math.max(0, Math.ceil((next - now) / DAY_MS))
+  };
+}
+
+let lastBouquetInfo = "";
+function updateBouquetInfo() {
+  const s = bouquetState();
+  const html = CONFIG.ui.bouquetCount(s.complete, s.daysLeft, s.hasBud);
+  if (html !== lastBouquetInfo) {
+    lastBouquetInfo = html;
+    $("bouquetInfo").innerHTML = html;
+  }
+}
+
+function layoutBouquet() {
+  const rect = bCv.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const s = bouquetState();
+  const total = s.complete + (s.hasBud ? 1 : 0);
+  if (Math.abs(rect.width - bW) < 0.5 && flowers.length === total) return;
+  bW = rect.width;
+  bS = bW / 440;
+  bH = Math.round(bW * 1.22);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  bCv.style.height = bH + "px";
+  bCv.width = bW * dpr;
+  bCv.height = bH * dpr;
+  bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cx = bW / 2;
+  const cy = bH * 0.34;
+  const prev = flowers;
+  flowers = [];
+  for (let i = 0; i < total; i++) {
+    const th = i * 2.39996;
+    const r = 46 * bS * Math.sqrt(i + 0.45);
+    const isBud = i === s.complete;
+    flowers.push({
+      i,
+      isBud,
+      x: cx + Math.cos(th) * r * 1.05,
+      y: cy + Math.sin(th) * r * 0.78,
+      px: 0, py: 0,
+      size: (24 + (i % 3) * 2) * bS,
+      hue: (i * 53 + 335) % 360,
+      shape: i % 5,
+      petals: [6, 8, 5, 10, 7][i % 5],
+      phase: i * 1.7,
+      bloom: isBud ? 1 : (prev[i] ? prev[i].bloom : 0)
+    });
+  }
+  updateBouquetInfo();
+}
+
+function smooth(a, b, x) {
+  const k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+}
+
+function hsl(h, s, l, a) { return `hsla(${h},${s}%,${l}%,${a == null ? 1 : a})`; }
+
+function drawPetalShape(ctx, shape, len, wid) {
+  ctx.beginPath();
+  if (shape === 0) {           // круглые лепестки
+    ctx.ellipse(len * 0.55, 0, len * 0.55, wid, 0, 0, Math.PI * 2);
+  } else if (shape === 1) {    // заострённые
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.5, -wid * 1.3, len, 0);
+    ctx.quadraticCurveTo(len * 0.5, wid * 1.3, 0, 0);
+  } else if (shape === 2) {    // тюльпановые
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.3, -wid * 1.6, len * 0.9, -wid * 1.2, len, 0);
+    ctx.bezierCurveTo(len * 0.9, wid * 1.2, len * 0.3, wid * 1.6, 0, 0);
+  } else if (shape === 3) {    // ромашка (узкие)
+    ctx.ellipse(len * 0.6, 0, len * 0.6, wid * 0.55, 0, 0, Math.PI * 2);
+  } else {                     // сердечки-лепестки
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.2, -wid * 1.8, len * 0.95, -wid * 1.4, len, 0);
+    ctx.bezierCurveTo(len * 0.95, wid * 1.4, len * 0.2, wid * 1.8, 0, 0);
+  }
+  ctx.closePath();
+}
+
+// p = 1 — полностью распустившийся цветок; p < 1 — растущий бутон (прогресс месяца)
+function drawFlower(f, t, day, px, py, p) {
+  const bud = p < 1;
+  const sway = Math.sin(t / 1400 + f.phase) * 2.5 * bS;
+  const grow = Math.min(1, f.bloom);
+  const size = f.size * (0.2 + 0.8 * grow) *
+    (bud ? 0.48 + 0.52 * Math.pow(p, 0.62) : 1);
+
+  bctx.save();
+  bctx.translate(px + sway, py);
+
+  // Округлый бутон из трёх плотно сложенных лепестков.
+  if (bud) {
+    const opening = smooth(0.88, 0.995, p);
+    const petalHue = f.hue;
+    const green = day ? "#568e50" : "#36a96d";
+    const greenLight = day ? "#a5d58a" : "#8be5a5";
+    const h = size * (0.92 + 0.06 * opening);
+    const w = size * (0.62 + 0.04 * opening);
+
+    // Ориентируем чашечку по направлению стебля.
+    bctx.rotate(f.budAngle || 0);
+
+    // Нежное свечение вокруг округлой формы.
+    bctx.save();
+    bctx.globalAlpha = day ? 0.22 : 0.28;
+    bctx.shadowColor = hsl(petalHue, 90, 68, 0.5);
+    bctx.shadowBlur = (day ? 4 : 8) * bS;
+    const halo = bctx.createRadialGradient(0, -h * 0.48, 1, 0, -h * 0.48, h * 0.9);
+    halo.addColorStop(0, hsl(petalHue, 95, 76, 0.34));
+    halo.addColorStop(1, "transparent");
+    bctx.fillStyle = halo;
+    bctx.beginPath();
+    bctx.ellipse(0, -h * 0.48, w * 1.25, h * 0.82, 0, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.restore();
+
+    // Короткие округлые чашелистики охватывают только основание бутона.
+    bctx.save();
+    bctx.fillStyle = green;
+    bctx.shadowColor = day ? "transparent" : "rgba(70,210,125,0.2)";
+    bctx.shadowBlur = day ? 0 : 3 * bS;
+    for (const side of [-1, 1]) {
+      bctx.save();
+      bctx.translate(side * w * 0.19, h * 0.31);
+      bctx.rotate(side * 0.24);
+      bctx.beginPath();
+      bctx.ellipse(0, 0, w * 0.22, h * 0.16, 0, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.restore();
+    }
+    bctx.restore();
+
+    // Три мягких овальных лепестка, наложенных друг на друга.
+    const petalGrad = bctx.createLinearGradient(-w * 0.8, -h * 0.9, w * 0.7, h * 0.18);
+    petalGrad.addColorStop(0, hsl((petalHue + 14) % 360, 82, 59));
+    petalGrad.addColorStop(0.48, hsl(petalHue, 92, 73));
+    petalGrad.addColorStop(1, hsl((petalHue + 8) % 360, 95, 84));
+    bctx.save();
+    bctx.shadowColor = hsl(petalHue, 90, 64, 0.32);
+    bctx.shadowBlur = (day ? 2.5 : 5) * bS;
+    const lobes = [
+      { x: -w * 0.29, y: -h * 0.49, rx: w * 0.43, ry: h * 0.43, rot: -0.13 },
+      { x:  w * 0.29, y: -h * 0.49, rx: w * 0.43, ry: h * 0.43, rot:  0.13 },
+      { x: 0, y: -h * 0.48, rx: w * 0.43, ry: h * 0.49, rot: 0 }
+    ];
+    lobes.forEach((leaf, index) => {
+      bctx.save();
+      bctx.translate(leaf.x, leaf.y);
+      bctx.rotate(leaf.rot);
+      bctx.fillStyle = petalGrad;
+      bctx.beginPath();
+      bctx.ellipse(0, 0, leaf.rx, leaf.ry, 0, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.restore();
+    });
+    bctx.restore();
+
+    // Мягкая внутренняя складка и маленький блик.
+    bctx.save();
+    bctx.globalAlpha = 0.22 + opening * 0.12;
+    bctx.strokeStyle = hsl((petalHue + 24) % 360, 95, 91, 0.9);
+    bctx.lineWidth = Math.max(0.7, 1.05 * bS);
+    bctx.lineCap = "round";
+    bctx.beginPath();
+    bctx.moveTo(0, -h * 0.78);
+    bctx.quadraticCurveTo(-w * 0.12, -h * 0.42, -w * 0.08, -h * 0.18);
+    bctx.stroke();
+    bctx.restore();
+
+    // Тонкие прожилки на зелёной обёртке.
+    bctx.save();
+    bctx.strokeStyle = greenLight;
+    bctx.globalAlpha = 0.48;
+    bctx.lineWidth = Math.max(0.6, 0.8 * bS);
+    bctx.lineCap = "round";
+    bctx.beginPath();
+    bctx.moveTo(-w * 0.12, h * 0.38);
+    bctx.quadraticCurveTo(-w * 0.10, h * 0.28, -w * 0.20, h * 0.20);
+    bctx.moveTo(w * 0.12, h * 0.38);
+    bctx.quadraticCurveTo(w * 0.10, h * 0.28, w * 0.20, h * 0.20);
+    bctx.stroke();
+    bctx.restore();
+    bctx.restore();
+    return;
+  }
+
+  // Полностью распустившийся цветок — прежняя форма и яркость без изменений.
+  bctx.rotate(Math.sin(t / 2600 + f.phase) * 0.15);
+  const n = f.petals;
+  bctx.globalAlpha = 1;
+  bctx.shadowColor = hsl(f.hue, 100, 65, 0.9);
+  bctx.shadowBlur = day ? 10 : 22 * bS;
+  for (let layer = 0; layer < 2; layer++) {
+    const L = size * (layer === 0 ? 1 : 0.62);
+    const W = L * (f.shape === 3 ? 0.28 : 0.4);
+    const off = layer * (Math.PI / n);
+    for (let k = 0; k < n; k++) {
+      bctx.save();
+      bctx.rotate(((k + 0.5) / n - 0.5) * Math.PI * 2 + off + (layer ? 0.2 : 0));
+      const g = bctx.createLinearGradient(0, 0, L, 0);
+      g.addColorStop(0, hsl(f.hue, 90, layer ? 78 : 70, 0.95));
+      g.addColorStop(1, hsl((f.hue + 25) % 360, 95, layer ? 62 : 55, 0.95));
+      bctx.fillStyle = g;
+      drawPetalShape(bctx, f.shape, L, W);
+      bctx.fill();
+      bctx.restore();
+    }
+  }
+  bctx.shadowBlur = 0;
+  bctx.globalAlpha = 1;
+
+  const cg = bctx.createRadialGradient(0, 0, 0, 0, 0, size * 0.26);
+  cg.addColorStop(0, "#fff7c2");
+  cg.addColorStop(1, "#ffb21a");
+  bctx.fillStyle = cg;
+  bctx.beginPath();
+  bctx.arc(0, 0, size * 0.22, 0, Math.PI * 2);
+  bctx.fill();
+  bctx.restore();
+}
+function drawVase(cx, top, day) {
+  const w = 74 * bS, h = 118 * bS;
+  bctx.save();
+  bctx.shadowColor = day ? "rgba(224,70,124,0.3)" : "rgba(255,117,160,0.55)";
+  bctx.shadowBlur = 24 * bS;
+  const g = bctx.createLinearGradient(cx - w, 0, cx + w, 0);
+  g.addColorStop(0, day ? "#f3c7d8" : "#6b3d86");
+  g.addColorStop(0.45, day ? "#fff1f6" : "#b777d6");
+  g.addColorStop(1, day ? "#e9a9c3" : "#4c2a66");
+  bctx.fillStyle = g;
+  bctx.beginPath();
+  bctx.moveTo(cx - w * 0.5, top);
+  bctx.bezierCurveTo(cx - w * 0.5, top + h * 0.25, cx - w * 1.15, top + h * 0.45, cx - w * 0.95, top + h * 0.8);
+  bctx.quadraticCurveTo(cx - w * 0.9, top + h, cx - w * 0.55, top + h);
+  bctx.lineTo(cx + w * 0.55, top + h);
+  bctx.quadraticCurveTo(cx + w * 0.9, top + h, cx + w * 0.95, top + h * 0.8);
+  bctx.bezierCurveTo(cx + w * 1.15, top + h * 0.45, cx + w * 0.5, top + h * 0.25, cx + w * 0.5, top);
+  bctx.closePath();
+  bctx.fill();
+  bctx.shadowBlur = 0;
+  // горлышко
+  bctx.fillStyle = day ? "#e7a3bf" : "#8a55a6";
+  bctx.beginPath();
+  bctx.ellipse(cx, top, w * 0.55, 7 * bS, 0, 0, Math.PI * 2);
+  bctx.fill();
+  bctx.fillStyle = day ? "#7a3050" : "#2a1236";
+  bctx.beginPath();
+  bctx.ellipse(cx, top + 1, w * 0.42, 4.5 * bS, 0, 0, Math.PI * 2);
+  bctx.fill();
+  // блик
+  bctx.strokeStyle = "rgba(255,255,255,0.35)";
+  bctx.lineWidth = 3 * bS;
+  bctx.lineCap = "round";
+  bctx.beginPath();
+  bctx.moveTo(cx - w * 0.62, top + h * 0.5);
+  bctx.quadraticCurveTo(cx - w * 0.7, top + h * 0.7, cx - w * 0.55, top + h * 0.85);
+  bctx.stroke();
+  bctx.restore();
+}
+
+function spawnBouquetHearts(x, y, n) {
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = (Math.random() * 3.2 + 1) * bS;
+    bHearts.push({
+      x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.6 * bS,
+      size: (Math.random() * 8 + 6) * bS,
+      hue: [340, 350, 320, 45, 10][(Math.random() * 5) | 0],
+      life: 1, decay: Math.random() * 0.01 + 0.012
+    });
+  }
+}
+function heartPath(ctx, x, y, s) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.35);
+  ctx.bezierCurveTo(x - s, y - s * 0.3, x - s * 0.55, y - s, x, y - s * 0.4);
+  ctx.bezierCurveTo(x + s * 0.55, y - s, x + s, y - s * 0.3, x, y + s * 0.35);
+  ctx.closePath();
+}
+
+function renderBouquet(t) {
+  requestAnimationFrame(renderBouquet);
+  layoutBouquet();
+  if (!bW || !$("screen-bouquet").classList.contains("active")) return;
+  const day = document.documentElement.getAttribute("data-theme") === "day";
+  bctx.clearRect(0, 0, bW, bH);
+
+  // мягкое свечение за букетом
+  const cx = bW / 2;
+  const glow = bctx.createRadialGradient(cx, bH * 0.36, 10, cx, bH * 0.36, bW * 0.6);
+  glow.addColorStop(0, day ? "rgba(255,200,120,0.35)" : "rgba(255,117,160,0.22)");
+  glow.addColorStop(1, "transparent");
+  bctx.fillStyle = glow;
+  bctx.fillRect(0, 0, bW, bH);
+
+  const vaseTop = bH * 0.74;
+  const mouthY = vaseTop;
+
+  // позиции: бутон «вырастает» из вазы вместе со стеблем
+  const st = bouquetState();
+  flowers.forEach((f) => {
+    if (f.isBud) {
+      const g = 0.25 + 0.75 * st.progress;
+      f.px = cx + (f.x - cx) * g;
+      f.py = mouthY + (f.y - mouthY) * g;
+    } else {
+      f.px = f.x; f.py = f.y;
+    }
+  });
+
+  // стебли
+  bctx.lineCap = "round";
+  flowers.forEach((f) => {
+    const sway = Math.sin(t / 1400 + f.phase) * 2.5 * bS;
+    bctx.strokeStyle = day ? "#5fa05a" : "#6fe39a";
+    bctx.shadowColor = day ? "transparent" : "rgba(111,227,154,0.7)";
+    bctx.shadowBlur = day ? 0 : 8;
+    bctx.globalAlpha = 0.85;
+    bctx.lineWidth = 2.4 * bS;
+    bctx.beginPath();
+    bctx.moveTo(cx + (f.i % 5 - 2) * 5 * bS, mouthY);
+    bctx.quadraticCurveTo(
+      (cx + f.px) / 2 + sway * 0.5, (mouthY + f.py) / 2 + 20 * bS * (f.isBud ? 0.25 + 0.75 * st.progress : 1),
+      f.px + sway, f.py
+    );
+    bctx.stroke();
+
+  });
+  bctx.shadowBlur = 0;
+
+  drawVase(cx, vaseTop, day);
+
+  // распустившиеся цветы и растущий бутон
+  flowers.forEach((f) => {
+    if (!f.isBud) f.bloom = Math.min(1, f.bloom + 0.018);
+    if (f.isBud) {
+      const stemX = cx + (f.i % 5 - 2) * 5 * bS;
+      f.budAngle = Math.atan2(f.px - stemX, mouthY - f.py);
+    }
+    drawFlower(f, t, day, f.px, f.py, f.isBud ? Math.min(0.9999, st.progress) : 1);
+  });
+
+  // летящие лепестки
+  const done = flowers.filter((q) => !q.isBud);
+  if (done.length && Math.random() < 0.12 && bPetals.length < 26) {
+    const f = done[(Math.random() * done.length) | 0];
+    bPetals.push({
+      x: f.x, y: f.y, vx: (Math.random() - 0.5) * 0.9 * bS, vy: (0.35 + Math.random() * 0.5) * bS,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.08,
+      hue: f.hue, size: (5 + Math.random() * 4) * bS, ph: Math.random() * 6
+    });
+  }
+  bPetals = bPetals.filter((p) => p.y < bH + 20);
+  bPetals.forEach((p) => {
+    p.x += p.vx + Math.sin(t / 500 + p.ph) * 0.5 * bS;
+    p.y += p.vy;
+    p.rot += p.vr;
+    bctx.save();
+    bctx.translate(p.x, p.y);
+    bctx.rotate(p.rot);
+    bctx.fillStyle = hsl(p.hue, 90, 72, 0.85);
+    bctx.shadowColor = hsl(p.hue, 100, 70, 0.8);
+    bctx.shadowBlur = 8;
+    bctx.beginPath();
+    bctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+    bctx.fill();
+    bctx.restore();
+  });
+
+  // сердечки-салют
+  bHearts = bHearts.filter((h) => h.life > 0);
+  bHearts.forEach((h) => {
+    h.vy += 0.06 * bS;
+    h.x += h.vx; h.y += h.vy;
+    h.life -= h.decay;
+    bctx.globalAlpha = Math.max(0, h.life);
+    bctx.fillStyle = hsl(h.hue, 95, 65);
+    bctx.shadowColor = hsl(h.hue, 100, 65);
+    bctx.shadowBlur = 10;
+    heartPath(bctx, h.x, h.y, h.size);
+    bctx.fill();
+  });
+  bctx.globalAlpha = 1;
+  bctx.shadowBlur = 0;
+
+  // подпись месяца цветка
+  if (bLabel) {
+    const age = (t - bLabel.t0) / 2600;
+    if (age >= 1) bLabel = null;
+    else {
+      const a = age < 0.15 ? age / 0.15 : age > 0.75 ? (1 - age) / 0.25 : 1;
+      const yy = bLabel.y - 34 * bS - age * 14;
+      bctx.globalAlpha = a;
+      bctx.font = `600 ${Math.round(15 * Math.max(0.85, bS))}px 'Segoe UI', sans-serif`;
+      bctx.textAlign = "center";
+      const w = bctx.measureText(bLabel.text).width + 22;
+      const lx = Math.min(bW - w / 2 - 4, Math.max(w / 2 + 4, bLabel.x));
+      bctx.fillStyle = day ? "rgba(255,255,255,0.92)" : "rgba(20,12,30,0.88)";
+      bctx.strokeStyle = cssVar("--card-border");
+      bctx.beginPath();
+      if (bctx.roundRect) bctx.roundRect(lx - w / 2, yy - 18, w, 28, 14);
+      else bctx.rect(lx - w / 2, yy - 18, w, 28);
+      bctx.fill(); bctx.stroke();
+      bctx.fillStyle = cssVar("--gold");
+      bctx.fillText(bLabel.text, lx, yy + 1);
+      bctx.globalAlpha = 1;
+    }
+  }
+}
+
+function bouquetMonthLabel(i) {
+  const st = CONFIG.bouquetStart;
+  const m0 = st.month - 1 + i;
+  const y = st.year + Math.floor(m0 / 12);
+  return MONTHS_RU[((m0 % 12) + 12) % 12] + " " + y;
+}
+
+bCv.addEventListener("click", (e) => {
+  const r = bCv.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  let best = null, bestD = 40 * bS;
+  flowers.forEach((f) => {
+    const d = Math.hypot(f.px - x, f.py - y);
+    if (d < bestD) { bestD = d; best = f; }
+  });
+  spawnBouquetHearts(x, y, best ? 26 : 14);
+  if (best) {
+    bLabel = {
+      text: best.isBud
+        ? `Бутон • ${bouquetMonthLabel(best.i)} (${Math.floor(bouquetState().progress * 100)}%) 🌱`
+        : `${bouquetMonthLabel(best.i)} 💖`,
+      x: best.px, y: best.py, t0: performance.now()
+    };
+    for (let k = 0; k < 4; k++) {
+      bPetals.push({
+        x: best.px, y: best.py, vx: (Math.random() - 0.5) * 2.4 * bS, vy: (Math.random() * 0.8) * bS,
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.1,
+        hue: best.hue, size: (5 + Math.random() * 4) * bS, ph: Math.random() * 6
+      });
+    }
+  }
+});
+window.addEventListener("resize", () => { bW = 0; layoutBouquet(); });
+layoutBouquet();
+requestAnimationFrame(renderBouquet);
+
+/* =====================================================================
+   КАПСУЛА ВРЕМЕНИ
+   ===================================================================== */
+const CAPSULE_KEY = "alisa_capsule_v1";
+const CAPSULE_PREFIX = "CAPSULE2027_";
+const CAPSULE_UNLOCK_AT = new Date("2027-06-02T00:00:00+03:00").getTime();
+let capsulePreviewAuthorized = false;
+
+function showSealed(isSealed) {
+  $("capsuleWrite").style.display = isSealed ? "none" : "block";
+  $("sealed").style.display = isSealed ? "block" : "none";
+}
+
+function encodeCapsule(text) {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return CAPSULE_PREFIX + btoa(binary);
+}
+
+function decodeCapsule(code) {
+  const value = String(code || "").trim();
+  if (!value.startsWith(CAPSULE_PREFIX)) throw new Error("Неверный формат секретного кода.");
+  const binary = atob(value.slice(CAPSULE_PREFIX.length));
+  const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+function getSavedCapsuleCode() {
+  const saved = store.get(CAPSULE_KEY);
+  if (!saved) return "";
+  try {
+    const data = JSON.parse(saved);
+    return typeof data.code === "string" ? data.code : "";
+  } catch (e) { return ""; }
+}
+
+function capsuleDaysLeft() {
+  return Math.max(0, Math.ceil((CAPSULE_UNLOCK_AT - Date.now()) / DAY_MS));
+}
+
+function renderCapsuleMessage(text) {
+  const output = $("capsuleMessage");
+  output.textContent = text;
+  output.style.display = "block";
+  output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  burst(160);
+  setTimeout(() => burst(120), 900);
+  setTimeout(() => burst(100), 1900);
+}
+
+function attemptDecodeCapsule() {
+  const code = $("capsuleCodeInput").value.trim();
+  if (!code) {
+    $("capsuleStatus").textContent = "Сначала вставь секретный код капсулы.";
+    return;
+  }
+  if (Date.now() < CAPSULE_UNLOCK_AT && !capsulePreviewAuthorized) {
+    $("capsuleMessage").style.display = "none";
+    $("capsuleStatus").textContent = `⏳ Капсула запечатана до 2 июня 2027 года! Осталось: ${capsuleDaysLeft()} дн.`;
+    return;
+  }
+  try {
+    const message = decodeCapsule(code);
+    $("capsuleStatus").textContent = capsulePreviewAuthorized && Date.now() < CAPSULE_UNLOCK_AT
+      ? "🔐 Тестовое открытие по секретному ПИН-коду."
+      : "💌 Послание открыто!";
+    renderCapsuleMessage(message);
+  } catch (e) {
+    $("capsuleMessage").style.display = "none";
+    $("capsuleStatus").textContent = "Не удалось прочитать код. Проверь, что он скопирован полностью.";
+  }
+}
+
+function setCapsuleDecodeOpen(open) {
+  $("capsuleDecodePanel").style.display = open ? "block" : "none";
+  $("capsuleCodeToggle").style.display = open ? "none" : "block";
+  $("capsuleCodeToggle").setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+$("capsuleCodeToggle").addEventListener("click", () => setCapsuleDecodeOpen(true));
+
+(function initCapsule() {
+  const code = getSavedCapsuleCode();
+  if (code) {
+    $("capsuleCodeInput").value = code;
+    showSealed(true);
+    setCapsuleDecodeOpen(true);
+  }
+  $("capsuleStatus").textContent = Date.now() < CAPSULE_UNLOCK_AT
+    ? `⏳ Капсула запечатана до 2 июня 2027 года! Осталось: ${capsuleDaysLeft()} дн.`
+    : "Настал день открытия. Вставь код и нажми «Расшифровать послание».";
+})();
+
+$("sealBtn").addEventListener("click", () => {
+  const text = $("capsuleText").value.trim();
+  if (!text) { toast(CONFIG.ui.emptyCapsule); return; }
+  const code = encodeCapsule(text);
+  store.set(CAPSULE_KEY, JSON.stringify({ code, sealedAt: new Date().toISOString() }));
+  $("capsuleText").value = "";
+  $("capsuleCodeInput").value = code;
+  $("capsuleMessage").textContent = "";
+  $("capsuleMessage").style.display = "none";
+  $("capsuleStatus").textContent = "Код сохранён на этом устройстве. Скопируй его и отправь в Telegram 🤍";
+  showSealed(true);
+  setCapsuleDecodeOpen(true);
+  burst(24);
+});
+
+async function copyCapsuleCode() {
+  const code = getSavedCapsuleCode() || $("capsuleCodeInput").value.trim();
+  if (!code || !code.startsWith(CAPSULE_PREFIX)) {
+    toast("Сначала запечатай письмо или вставь корректный код.");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(code);
+    toast("Секретный код капсулы скопирован 💛");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = code;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    document.body.removeChild(ta);
+    toast(ok ? "Секретный код капсулы скопирован 💛" : "Не получилось скопировать код.");
+  }
+}
+$("copyBtn").addEventListener("click", copyCapsuleCode);
+$("decodeCapsuleBtn").addEventListener("click", attemptDecodeCapsule);
+$("capsuleCodeInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) attemptDecodeCapsule();
+});
+
+let capsuleTapCount = 0, capsuleTapTimer = null;
+function capsuleLockTap() {
+  capsuleTapCount++;
+  clearTimeout(capsuleTapTimer);
+  capsuleTapTimer = setTimeout(() => { capsuleTapCount = 0; }, CONFIG.secretTapGapMs);
+  if (capsuleTapCount >= CONFIG.secretTaps) {
+    capsuleTapCount = 0;
+    $("capsulePinRow").style.display = "flex";
+    $("capsulePinInput").focus();
+  }
+}
+$("capsuleEnvelope").addEventListener("click", capsuleLockTap);
+$("capsuleEnvelope").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); capsuleLockTap(); }
+});
+function checkCapsulePin() {
+  if ($("capsulePinInput").value.trim() === CONFIG.pin) {
+    capsulePreviewAuthorized = true;
+    $("capsulePinRow").style.display = "none";
+    $("capsulePinInput").value = "";
+    $("capsuleStatus").textContent = "ПИН-код принят. Теперь можно проверить капсулу до даты открытия.";
+    if (!$("capsuleCodeInput").value.trim()) $("capsuleCodeInput").value = getSavedCapsuleCode();
+    attemptDecodeCapsule();
+  } else {
+    toast(CONFIG.ui.wrongPin);
+    $("capsulePinInput").value = "";
+  }
+}
+$("capsulePinBtn").addEventListener("click", checkCapsulePin);
+$("capsulePinInput").addEventListener("keydown", e => { if (e.key === "Enter") checkCapsulePin(); });
+
+/* =====================================================================
+   СЕКРЕТ 2.12 — ГЛАВНОЕ ПИСЬМО
+   ===================================================================== */
+let letterOpened = false;
+
+function countdownText(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 86400)} дн ${pad(Math.floor((s % 86400) / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
+function openLetter() {
+  if (letterOpened) return;
+  letterOpened = true;
+  $("lockBox").style.display = "none";
+  const L = CONFIG.letter;
+  const letter = $("letter");
+  letter.innerHTML = `<h3></h3><div class="body"></div><p class="sign"></p>`;
+  letter.querySelector("h3").textContent = L.title;
+  letter.querySelector(".sign").textContent = L.sign;
+  const body = letter.querySelector(".body");
+  L.text.split(/\n\s*\n/).forEach((para) => {
+    const p = document.createElement("p");
+    p.textContent = para.trim();
+    body.appendChild(p);
+  });
+  letter.style.display = "block";
+  requestAnimationFrame(() => requestAnimationFrame(() => letter.classList.add("show")));
+  burst(160);
+  setTimeout(() => burst(120), 1200);
+  setTimeout(() => burst(100), 2600);
+  setTimeout(() => letter.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+}
+
+function updateLock() {
+  if (letterOpened) return;
+  const left = new Date(CONFIG.dates.letterUnlock).getTime() - Date.now();
+  if (left <= 0) {
+    $("lockIcon").textContent = "🔓";
+    $("lockCountdown").textContent = "";
+    openLetter();
+  } else {
+    $("lockCountdown").textContent = CONFIG.ui.lockedIn + " " + countdownText(left);
+  }
+}
+
+let tapCount = 0, tapTimer = null;
+$("lockIcon").addEventListener("click", () => {
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => { tapCount = 0; }, CONFIG.secretTapGapMs);
+  if (tapCount >= CONFIG.secretTaps) {
+    tapCount = 0;
+    $("pinRow").classList.add("show");
+    $("pinInput").focus();
+  }
+});
+
+function checkPin() {
+  const v = $("pinInput").value.trim();
+  if (v === CONFIG.pin) {
+    $("lockIcon").textContent = "🔓";
+    openLetter();
+  } else {
+    toast(CONFIG.ui.wrongPin);
+    const row = $("pinRow");
+    row.classList.remove("shake");
+    void row.offsetWidth;
+    row.classList.add("shake");
+    $("pinInput").value = "";
+  }
+}
+$("pinBtn").addEventListener("click", checkPin);
+$("pinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") checkPin(); });
+
+/* =====================================================================
+   САЛЮТ ИЗ КОНФЕТТИ И ЗВЁЗДОЧЕК
+   ===================================================================== */
+const fx = $("fxCanvas");
+const fctx = fx.getContext("2d");
+let particles = [], fxRunning = false;
+
+function fxResize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fx.width = window.innerWidth * dpr;
+  fx.height = window.innerHeight * dpr;
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener("resize", fxResize);
+fxResize();
+
+function burst(count) {
+  const colors = ["#ffe46c", "#ff75a0", "#ffffff", "#ffb347", "#c9a0ff"];
+  const W = window.innerWidth, H = window.innerHeight;
+  const cx = W * (0.2 + Math.random() * 0.6);
+  const cy = H * (0.25 + Math.random() * 0.3);
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = Math.random() * 9 + 2;
+    particles.push({
+      x: cx, y: cy,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3,
+      size: Math.random() * 6 + 3,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+      color: colors[(Math.random() * colors.length) | 0],
+      star: Math.random() < 0.45,
+      life: 1, decay: Math.random() * 0.008 + 0.006
+    });
+  }
+  if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxFrame); }
+}
+
+function drawStar(ctx, x, y, r, rot) {
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const ang = rot + (Math.PI / 5) * k;
+    const rad = k % 2 === 0 ? r : r * 0.45;
+    const px = x + Math.cos(ang) * rad;
+    const py = y + Math.sin(ang) * rad;
+    k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function fxFrame() {
+  fctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  particles = particles.filter((p) => p.life > 0 && p.y < window.innerHeight + 40);
+  for (const p of particles) {
+    p.vy += 0.18;
+    p.vx *= 0.99;
+    p.x += p.vx; p.y += p.vy;
+    p.rot += p.vr;
+    p.life -= p.decay;
+    fctx.globalAlpha = Math.max(0, p.life);
+    fctx.fillStyle = p.color;
+    if (p.star) drawStar(fctx, p.x, p.y, p.size, p.rot);
+    else {
+      fctx.save();
+      fctx.translate(p.x, p.y);
+      fctx.rotate(p.rot);
+      fctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+      fctx.restore();
+    }
+  }
+  fctx.globalAlpha = 1;
+  if (particles.length) requestAnimationFrame(fxFrame);
+  else fxRunning = false;
+}
+
+/* =====================================================================
+   ГЛАВНЫЙ ЦИКЛ (раз в секунду)
+   ===================================================================== */
+function tick() {
+  updateTimer(knownEls, CONFIG.dates.known);
+  updateTimer(togetherEls, CONFIG.dates.together);
+  updateLock();
+  // число цветов меняется 2-го числа; подпись обновляется каждую секунду
+  layoutBouquet();
+  updateBouquetInfo();
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
